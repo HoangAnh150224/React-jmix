@@ -8,4 +8,5 @@ export interface User {
     active?: boolean;
     timeZoneId?: string;
     version?: number;
+    password?: string; // Chỉ dùng khi tạo mới hoặc đổi mật khẩu
 }

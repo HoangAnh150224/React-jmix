@@ -1,24 +1,36 @@
-import { PrivateRoute } from './private-route';
+// src/router/root.router.tsx
+import { Routes, Route } from "react-router-dom";
+import { PrivateRoute } from "./private-route";
+import { AppLayout } from "@/components/layout/app-layout";
+import { routesConfig } from "./router.config";
 
-export function RootRoutes() {
+const RootRoutes = () => {
     return (
         <Routes>
-            {/* Redirect mặc định về Dashboard */}
-            <Route path="/" element={<Navigate to={routesConfig.DASHBOARD} replace />} />
+            {/* Public */}
+            <Route path={routesConfig.LOGIN.path} element={routesConfig.LOGIN.element} />
+            <Route path={routesConfig.AUTH_CALLBACK.path} element={routesConfig.AUTH_CALLBACK.element} />
 
-            {/* Private Routes: Bắt buộc phải Login mới vào được */}
-            <Route element={
-                <PrivateRoute>
-                    <AppLayout />
-                </PrivateRoute>
-            }>
-                <Route path={routesConfig.DASHBOARD} element={<DashboardPage />} />
-                <Route path={routesConfig.USER_LIST} element={<UserListPage />} />
-                {/* Thêm các route con khác vào đây */}
+            {/* Private routes wrapped in AppLayout */}
+            <Route element={<AppLayout />}>
+                {Object.entries(routesConfig).map(([key, route]) => {
+                    if (key === "LOGIN" || key === "AUTH_CALLBACK") return null;
+
+                    return (
+                        <Route
+                            key={key}
+                            path={route.path}
+                            element={
+                                <PrivateRoute hasAnyAuthorities={route.permissions}>
+                                    {route.element}
+                                </PrivateRoute>
+                            }
+                        />
+                    );
+                })}
             </Route>
-
-            {/* Trang Login nằm ngoài Layout - Thực tế ít dùng vì Keycloak quản lý Login rồi */}
-            <Route path="/login" element={<div>Đang chuyển hướng...</div>} />
         </Routes>
     );
-}
+};
+
+export default RootRoutes;

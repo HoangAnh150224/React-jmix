@@ -9,12 +9,14 @@
 
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import path from 'path'
+import path from 'path' // <--- Thêm dòng này
+
+// https://vitejs.dev/config/
 export default defineConfig({
     plugins: [react()],
     resolve: {
         alias: {
-            '@': path.resolve(__dirname, './src'), // Cho phép dùng @/components thay vì ../../../components
+            "@": path.resolve(__dirname, "./src"), // <--- Thêm đoạn cấu hình này
         },
     },
 })

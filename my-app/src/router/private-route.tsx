@@ -1,27 +1,48 @@
-import { useAuth } from 'react-oidc-context';
-import { useEffect } from 'react';
+import React, { useMemo } from "react";
+import { Navigate, useLocation } from "react-router-dom";
+import { routesConfig } from "./router.config";
+import ErrorBoundary from "@/components/error/error-boundary";
+import { authService } from "@/services/api/auth.service";
 
-export function PrivateRoute({ children }: { children: React.ReactNode }) {
-    const auth = useAuth();
-
-    useEffect(() => {
-        if (!auth.isLoading && !auth.isAuthenticated && !auth.activeNavigator) {
-            // Tự động chuyển hướng sang Keycloak Login
-            auth.signinRedirect();
-        }
-    }, [auth.isLoading, auth.isAuthenticated, auth.activeNavigator, auth]);
-
-    if (auth.isLoading) {
-        return <div className="flex items-center justify-center h-screen">Loading authentication...</div>;
-    }
-
-    if (auth.error) {
-        return <div>Oops... {auth.error.message}</div>;
-    }
-
-    if (auth.isAuthenticated) {
-        return <>{children}</>;
-    }
-
-    return <div className="flex items-center justify-center h-screen">Redirecting to login...</div>;
+interface PrivateRouteProps {
+    children: React.ReactNode;
+    hasAnyAuthorities?: string[];
 }
+
+export const PrivateRoute: React.FC<PrivateRouteProps> = ({
+                                                              children,
+                                                              hasAnyAuthorities = [],
+                                                          }) => {
+    const location = useLocation();
+    const isAuthenticated = authService.isAuthenticated();
+
+    if (!isAuthenticated) {
+        return (
+            <Navigate
+                to={routesConfig.LOGIN.path}
+                replace
+                state={{ from: location }}
+            />
+        );
+    }
+
+    const roles: string[] = []; // TODO: Decode JWT để lấy roles thực tế
+    const isAuthorized = useMemo(
+        () => hasAnyAuthority(roles, hasAnyAuthorities),
+        [roles, hasAnyAuthorities]
+    );
+
+    if (hasAnyAuthorities.length > 0 && !isAuthorized) {
+        return <div>Access Denied</div>;
+    }
+
+    return <ErrorBoundary>{children}</ErrorBoundary>;
+};
+
+export const hasAnyAuthority = (roles: string[], hasAnyAuthorities: string[]) => {
+    if (hasAnyAuthorities.length === 0) return true;
+    if (roles?.length) return hasAnyAuthorities.some((a) => roles.includes(a));
+    return false;
+};
+
+export default PrivateRoute;

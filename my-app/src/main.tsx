@@ -1,16 +1,12 @@
-import {StrictMode} from 'react'
-import {createRoot} from 'react-dom/client'
-import {AuthProvider} from 'react-oidc-context';
-import { oidcConfig } from '@/config/oidc.config'; // <--- Thêm dòng này
+// src/main.tsx
+import React from "react";
+import ReactDOM from "react-dom/client";
+import App from "./App";
+// import oidcConfig from "@/config/oidc.config"; // Không dùng nữa
 
-import './index.css'
-import App from './App.tsx'
-
-createRoot(document.getElementById('root')!).render(
-    <AuthProvider {...oidcConfig}>
-        <App/>
-    </AuthProvider>
-    // <StrictMode>
-    //   <App />
-    // </StrictMode>,
-)
+ReactDOM.createRoot(document.getElementById("root")!).render(
+    <React.StrictMode>
+        {/* AuthProvider removed. Auth is handled by AuthService */}
+        <App />
+    </React.StrictMode>
+);
